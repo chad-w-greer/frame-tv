@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas countdown</title>
+<meta name="claude:search" content="A full-screen countdown clock to Christmas morning, sized to be read from across a room on a TV. Large days, hours, minutes and seconds tick live over a night scene of layered blue mountains with falling snow. Also known as a Christmas countdown timer or holiday clock.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Outfit:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0b1a2e;--ridge1:#16304d;--ridge2:#1f4266;--ridge3:#2c5a85;--snow:#f4f8ff;--gold:#f2c14e;--red:#d9463b;--soft:#a9c3e0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--night);color:var(--snow)}
+body{font-family:Outfit,Helvetica,Arial,sans-serif;cursor:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#scene{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 115%,#24466e 0%,#132845 45%,#0b1a2e 75%)}
+#scene svg{position:absolute;left:0;bottom:0;width:100%;height:46%}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.moon{position:absolute;top:9vh;right:11vw;width:7vw;height:7vw;border-radius:50%;background:#fdf6dc;box-shadow:0 0 6vw 1vw rgba(253,246,220,.25)}
+</style>
+<div id="scene" aria-hidden="true">
+  <div class="moon"></div>
+  <svg viewBox="0 0 1600 460" preserveAspectRatio="none">
+    <path fill="#2c5a85" d="M0 210 L120 150 L230 190 L360 110 L480 170 L600 120 L730 180 L860 100 L990 160 L1120 90 L1250 150 L1380 115 L1500 165 L1600 130 L1600 460 L0 460Z"/>
+    <path fill="#1f4266" d="M0 290 L140 230 L270 270 L400 205 L540 260 L690 215 L820 275 L960 220 L1100 265 L1240 210 L1380 255 L1500 225 L1600 250 L1600 460 L0 460Z"/>
+    <path fill="#16304d" d="M0 370 L160 320 L300 350 L460 300 L620 345 L780 310 L940 350 L1100 315 L1260 355 L1420 320 L1600 345 L1600 460 L0 460Z"/>
+    <g fill="#0f2238">
+      <path d="M180 400 l22 -60 l22 60z M215 410 l16 -45 l16 45z M1300 400 l24 -66 l24 66z M1340 412 l16 -44 l16 44z M760 415 l18 -50 l18 50z"/>
+    </g>
+  </svg>
+</div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<style>
+main{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:9vh;text-align:center}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:6.2vw;line-height:1.05;letter-spacing:-.01em}
+h1 span{color:var(--gold)}
+.sub{margin-top:1.4vh;font-size:1.9vw;font-weight:300;color:var(--soft)}
+.clock{margin-top:5vh;display:flex;gap:2.2vw;align-items:flex-start}
+.unit{min-width:14vw;padding:2.2vh 1.4vw 1.8vh;border-radius:1.2vw;background:rgba(11,26,46,.55);border:.15vw solid rgba(169,195,224,.25)}
+.num{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:10vw;line-height:1;font-variant-numeric:tabular-nums}
+.lab{margin-top:1vh;font-size:1.6vw;font-weight:500;color:var(--soft)}
+.unit.days .num{color:var(--gold)}
+.sep{font-family:Fraunces,Georgia,serif;font-size:8vw;line-height:1.1;color:rgba(169,195,224,.4)}
+#merry{display:none;margin-top:6vh;font-family:Fraunces,Georgia,serif;font-size:9vw;color:var(--gold)}
+#fs{position:fixed;right:2vw;bottom:2vh;z-index:3;font:500 16px Outfit,sans-serif;color:var(--snow);background:rgba(11,26,46,.7);border:1px solid rgba(169,195,224,.4);border-radius:8px;padding:12px 18px;cursor:pointer;transition:opacity .6s}
+#fs:focus{outline:3px solid var(--gold)}
+body.idle #fs{opacity:0}
+</style>
+<main>
+  <h1>Countdown to <span>Christmas</span></h1>
+  <p class="sub" id="sub">Christmas morning</p>
+  <div class="clock" id="clock">
+    <div class="unit days"><div class="num" id="d">0</div><div class="lab">days</div></div>
+    <div class="unit"><div class="num" id="h">00</div><div class="lab">hours</div></div>
+    <div class="sep">:</div>
+    <div class="unit"><div class="num" id="m">00</div><div class="lab">minutes</div></div>
+    <div class="sep">:</div>
+    <div class="unit"><div class="num" id="s">00</div><div class="lab">seconds</div></div>
+  </div>
+  <div id="merry">Merry Christmas!</div>
+</main>
+<button id="fs" type="button">Full screen</button>
+
+<script>
+{
+  var $ = function(i){ return document.getElementById(i); };
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function target(){
+    var now = new Date(), y = now.getFullYear();
+    // After Dec 26 starts, count to next year's Christmas
+    if (now.getMonth() === 11 && now.getDate() >= 26) y++;
+    return new Date(y, 11, 25, 0, 0, 0);
+  }
+  function tick(){
+    var t = target(), now = new Date(), diff = t - now;
+    if (diff <= 0) {
+      $('clock').style.display = 'none';
+      $('sub').textContent = 'December 25';
+      $('merry').style.display = 'block';
+    } else {
+      $('clock').style.display = '';
+      $('merry').style.display = 'none';
+      var s = Math.floor(diff / 1000);
+      $('d').textContent = Math.floor(s / 86400);
+      $('h').textContent = pad(Math.floor(s % 86400 / 3600));
+      $('m').textContent = pad(Math.floor(s % 3600 / 60));
+      $('s').textContent = pad(s % 60);
+      $('sub').textContent = 'until Christmas morning, ' + t.getFullYear();
+    }
+  }
+  tick();
+  setInterval(tick, 250);
+
+  // Full screen button (works where the browser allows it)
+  $('fs').addEventListener('click', function(){
+    try {
+      var el = document.documentElement;
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+    } catch (e) {}
+  });
+
+  // Hide the button after a few seconds without input
+  var idleT;
+  function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function(){ document.body.classList.add('idle'); }, 4000); }
+  ['mousemove','keydown','pointerdown'].forEach(function(e){ addEventListener(e, wake); });
+  wake();
+
+  // Gentle snowfall
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cv = $('snow'), cx = cv.getContext('2d'), flakes = [], W, H;
+  function size(){
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    flakes = [];
+    var n = Math.round(W * H / 14000);
+    for (var i = 0; i < n; i++) flakes.push({x: Math.random()*W, y: Math.random()*H, r: Math.random()*2.2 + .6, v: Math.random()*.6 + .25, w: Math.random()*6.28});
+  }
+  function snow(){
+    cx.clearRect(0, 0, W, H);
+    cx.fillStyle = 'rgba(244,248,255,.85)';
+    cx.beginPath();
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.y += f.v; f.w += .01; f.x += Math.sin(f.w) * .3;
+      if (f.y > H) { f.y = -4; f.x = Math.random()*W; }
+      cx.moveTo(f.x, f.y); cx.arc(f.x, f.y, f.r, 0, 6.283);
+    }
+    cx.fill();
+    requestAnimationFrame(snow);
+  }
+  size();
+  addEventListener('resize', size);
+  if (!reduce) snow();
+}
+</script>
+</body>
+</html>
