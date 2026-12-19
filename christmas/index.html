@@ -4,140 +4,530 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Christmas countdown</title>
-<meta name="claude:search" content="A full-screen countdown clock to Christmas morning, sized to be read from across a room on a TV. Large days, hours, minutes and seconds tick live over a night scene of layered blue mountains with falling snow. Also known as a Christmas countdown timer or holiday clock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Outfit:wght@300;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Pinyon+Script&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{--night:#0b1a2e;--ridge1:#16304d;--ridge2:#1f4266;--ridge3:#2c5a85;--snow:#f4f8ff;--gold:#f2c14e;--red:#d9463b;--soft:#a9c3e0}
+:root{--ivory:#f6efdc;--gold:#e8c26a;--gold2:#f7dc95;--red:#a3202a;--soft:#cdd6ec}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--night);color:var(--snow)}
-body{font-family:Outfit,Helvetica,Arial,sans-serif;cursor:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{height:100%;overflow:hidden;background:#070f26;color:var(--ivory)}
+body{font-family:'IM Fell English',Georgia,serif;cursor:none}
+#scene{position:fixed;top:0;left:0;width:100%;height:100%}
+#sleigh{position:fixed;left:0;top:0;z-index:1;pointer-events:none;display:none;will-change:transform}
+#sleigh svg{display:block;width:100%;height:100%}
+#sleigh.flip svg{transform:scaleX(-1)}
+#sleigh.gold svg{filter:sepia(1) saturate(3.5) brightness(1.35)}
+#fx{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#garland{position:fixed;left:0;top:0;width:100%;height:5.625vw;z-index:3;pointer-events:none}
+
+/* twinkles and timed effects */
+.tw{animation:tw 3s ease-in-out infinite}
+.lt{animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes chase{0%,100%{opacity:.15}35%{opacity:1}}
+.win{fill:#ffcf73}
+.win.dim{fill:#3a4160}
+@keyframes wave{0%{fill:#ffcf73}25%{fill:#fff8e0}55%{fill:#3a4160}100%{fill:#ffcf73}}
+#topstar{transform-box:fill-box;transform-origin:50% 50%}
+#topstar.pulse{animation:pulse 1.6s ease-in-out 3}
+@keyframes pulse{50%{transform:scale(1.7)}}
+.nose{animation:nose 1.2s ease-in-out infinite}
+@keyframes nose{50%{opacity:.35}}
+
+main{position:relative;z-index:4;height:100%;display:flex;flex-direction:column;align-items:center;padding-top:8vh;text-align:center}
+h1{font-weight:400;line-height:.95;white-space:nowrap;text-shadow:0 .25vw .6vw rgba(4,10,30,.6)}
+h1 .pre{font-family:'IM Fell English SC',Georgia,serif;font-size:3.3vw;letter-spacing:.12em;color:var(--ivory);vertical-align:.9vw;margin-right:1vw}
+h1 .xmas{font-family:'Pinyon Script','Snell Roundhand',cursive;font-size:7.4vw;color:var(--gold);text-shadow:0 0 2.2vw rgba(232,194,106,.35),0 .3vw .5vw rgba(4,10,30,.7)}
+#divider{width:24vw;height:2.4vw;margin-top:.4vh;overflow:visible}
+.bell{transform-box:fill-box;transform-origin:50% 0}
+.bell.ring{animation:ring 2.8s ease-out}
+@keyframes ring{0%{transform:rotate(0)}12%{transform:rotate(26deg)}26%{transform:rotate(-22deg)}40%{transform:rotate(16deg)}54%{transform:rotate(-11deg)}68%{transform:rotate(6deg)}84%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+.sub{margin-top:1.2vh;font-style:italic;font-size:1.9vw;color:var(--soft);text-shadow:0 .2vw .5vw rgba(4,10,30,.7)}
+.clock{margin-top:2.4vh;display:flex;align-items:flex-start}
+.unit{position:relative;overflow:hidden;min-width:13vw;margin:0 .9vw;padding:1.6vh 1.4vw 1.4vh;border-radius:.5vw;background:rgba(9,18,44,.58);border:.16vw solid rgba(232,194,106,.8);box-shadow:inset 0 0 0 .32vw rgba(9,18,44,.7),inset 0 0 0 .44vw rgba(232,194,106,.35),0 1vw 3vw rgba(0,0,0,.35)}
+.unit::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,rgba(247,220,149,0),rgba(247,220,149,.5),rgba(247,220,149,0));transform:skewX(-18deg);opacity:0}
+.unit.glint::after{animation:glint 1.3s ease-in-out}
+@keyframes glint{0%{left:-60%;opacity:1}100%{left:130%;opacity:1}}
+.num{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:7.4vw;line-height:1;font-variant-numeric:lining-nums tabular-nums;color:var(--ivory)}
+.unit.days .num{color:var(--gold)}
+.unit.swell .num{animation:swell 2.6s ease}
+@keyframes swell{0%{transform:scale(1)}30%{transform:scale(1.2);text-shadow:0 0 3vw rgba(247,220,149,.95)}100%{transform:scale(1)}}
+.lab{margin-top:.6vh;font-family:'IM Fell English SC',Georgia,serif;font-size:1.7vw;letter-spacing:.14em;color:var(--gold2)}
+.sep{font-family:'Playfair Display',Georgia,serif;font-size:5vw;line-height:1.6;color:rgba(232,194,106,.55)}
+#merry{display:none;margin-top:4vh;font-family:'Pinyon Script',cursive;font-size:11vw;line-height:1;color:var(--gold);text-shadow:0 0 3vw rgba(232,194,106,.45)}
+#banner{position:fixed;left:50%;top:56.5vh;z-index:4;transform:translate(-50%,1vh);opacity:0;transition:opacity .9s,transform .9s;white-space:nowrap;font-style:italic;font-size:2.4vw;color:var(--ivory);background:var(--red);padding:.7vh 4.5vw .9vh;border-top:.15vw solid var(--gold);border-bottom:.15vw solid var(--gold);clip-path:polygon(0 0,100% 0,97% 50%,100% 100%,0 100%,3% 50%);text-shadow:0 .15vw .3vw rgba(0,0,0,.4)}
+#banner.show{opacity:1;transform:translate(-50%,0)}
+#fs{position:fixed;right:2vw;bottom:2vh;z-index:5;font:16px 'IM Fell English',Georgia,serif;color:var(--ivory);background:rgba(9,18,44,.75);border:1px solid rgba(232,194,106,.6);border-radius:8px;padding:12px 18px;cursor:pointer;transition:opacity .6s}
+#fs:focus{outline:3px solid var(--gold)}
+body.idle #fs{opacity:0}
 </style>
 </head>
 <body>
 
-<style>
-#scene{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 115%,#24466e 0%,#132845 45%,#0b1a2e 75%)}
-#scene svg{position:absolute;left:0;bottom:0;width:100%;height:46%}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.moon{position:absolute;top:9vh;right:11vw;width:7vw;height:7vw;border-radius:50%;background:#fdf6dc;box-shadow:0 0 6vw 1vw rgba(253,246,220,.25)}
-</style>
-<div id="scene" aria-hidden="true">
-  <div class="moon"></div>
-  <svg viewBox="0 0 1600 460" preserveAspectRatio="none">
-    <path fill="#2c5a85" d="M0 210 L120 150 L230 190 L360 110 L480 170 L600 120 L730 180 L860 100 L990 160 L1120 90 L1250 150 L1380 115 L1500 165 L1600 130 L1600 460 L0 460Z"/>
-    <path fill="#1f4266" d="M0 290 L140 230 L270 270 L400 205 L540 260 L690 215 L820 275 L960 220 L1100 265 L1240 210 L1380 255 L1500 225 L1600 250 L1600 460 L0 460Z"/>
-    <path fill="#16304d" d="M0 370 L160 320 L300 350 L460 300 L620 345 L780 310 L940 350 L1100 315 L1260 355 L1420 320 L1600 345 L1600 460 L0 460Z"/>
-    <g fill="#0f2238">
-      <path d="M180 400 l22 -60 l22 60z M215 410 l16 -45 l16 45z M1300 400 l24 -66 l24 66z M1340 412 l16 -44 l16 44z M760 415 l18 -50 l18 50z"/>
+<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+
+<div id="sleigh" aria-hidden="true">
+<svg viewBox="-15 -52 300 72">
+  <defs>
+    <g id="rd" fill="#3b2a22" stroke="#3b2a22" stroke-linecap="round">
+      <ellipse cx="0" cy="0" rx="13" ry="5.5"/>
+      <path d="M8,-3 L15,-11 L19,-13 L24,-11 L25,-9 L20,-8 L15,-3 Z"/>
+      <path d="M18,-13 L15,-20 M16,-17 L12,-19 M20,-13 L21,-21 M21,-18 L25,-20" fill="none" stroke-width="1.4"/>
+      <path d="M9,3 L17,7 L21,6 M7,4 L13,10 M-9,3 L-18,7 M-11,2 L-17,10" fill="none" stroke-width="2"/>
+      <path d="M-13,-2 L-17,-5" fill="none" stroke-width="2"/>
+    </g>
+  </defs>
+  <path d="M76,-15 Q165,-2 252,-9" fill="none" stroke="#e8c26a" stroke-width=".9"/>
+  <g id="deer"></g>
+  <path d="M-4,9 L70,9 C80,9 84,3 80,-1" fill="none" stroke="#e8c26a" stroke-width="2" stroke-linecap="round"/>
+  <path d="M14,0 L12,9 M56,0 L56,9" stroke="#e8c26a" stroke-width="1.6"/>
+  <path d="M16,-10 C12,-24 22,-34 30,-28 C34,-24 34,-14 32,-10Z" fill="#6b4a2c"/>
+  <path d="M34,-9 C33,-22 38,-30 46,-30 C54,-30 57,-22 56,-9Z" fill="#c62828"/>
+  <path d="M52,-24 L61,-33" stroke="#c62828" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="62" cy="-34" r="2" fill="#f6efdc"/>
+  <circle cx="47" cy="-35" r="5.5" fill="#f2d2b6"/>
+  <path d="M41.5,-35 Q47,-23 52.5,-35Z" fill="#fff"/>
+  <path d="M41,-37 Q46,-49 56,-44 L59,-40 Q51,-42 53,-37Z" fill="#c62828"/>
+  <rect x="40.5" y="-38.5" width="13" height="3" rx="1.5" fill="#fff"/>
+  <circle cx="59" cy="-40" r="2" fill="#fff"/>
+  <path d="M4,-30 C-6,-32 -6,-18 4,-17 L10,0 L64,0 C72,0 78,-5 77,-12 C76,-17 70,-17 69,-13 L64,-9 L22,-9 L16,-28 C14,-31 10,-31 4,-30Z" fill="#b3262b" stroke="#e8c26a" stroke-width="1.2"/>
+</svg>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<svg id="garland" viewBox="0 0 1600 90" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+
+<main>
+  <h1><span class="pre">Countdown to</span><span class="xmas">Christmas</span></h1>
+  <svg id="divider" viewBox="0 0 240 24" aria-hidden="true">
+    <path d="M6,10 L92,10 M148,10 L234,10" stroke="#e8c26a" stroke-width=".8" opacity=".8"/>
+    <path d="M2,10 L6,7 L10,10 L6,13Z M230,10 L234,7 L238,10 L234,13Z" fill="#e8c26a"/>
+    <g transform="translate(120,9)">
+      <path transform="rotate(200) translate(2,0)" d="M0,0 Q4,-7 9,-5 Q11,-10 16,-7 Q19,-11 24,-6 Q30,-4 32,0 Q30,4 24,6 Q19,11 16,7 Q11,10 9,5 Q4,7 0,0Z" fill="#2e7a46"/>
+      <path transform="rotate(-20) translate(2,0)" d="M0,0 Q4,-7 9,-5 Q11,-10 16,-7 Q19,-11 24,-6 Q30,-4 32,0 Q30,4 24,6 Q19,11 16,7 Q11,10 9,5 Q4,7 0,0Z" fill="#2e7a46"/>
+      <g class="bell" id="bellL"><path transform="translate(-7,2) rotate(12)" d="M-1,0 C-6,1 -7,6 -7,11 L-9,14 L9,14 L7,11 C7,6 6,1 1,0Z M0,14 m-2,0 a2,2 0 1,0 4,0" fill="#e8c26a"/></g>
+      <g class="bell" id="bellR"><path transform="translate(7,2) rotate(-12)" d="M-1,0 C-6,1 -7,6 -7,11 L-9,14 L9,14 L7,11 C7,6 6,1 1,0Z M0,14 m-2,0 a2,2 0 1,0 4,0" fill="#e8c26a"/></g>
+      <circle cx="-3" cy="-3" r="3" fill="#c62828"/><circle cx="3" cy="-3.5" r="3" fill="#d63a3f"/><circle cx="0" cy="-7" r="3" fill="#b3262b"/>
     </g>
   </svg>
-</div>
-<canvas id="snow" aria-hidden="true"></canvas>
-
-<style>
-main{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:9vh;text-align:center}
-h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:6.2vw;line-height:1.05;letter-spacing:-.01em}
-h1 span{color:var(--gold)}
-.sub{margin-top:1.4vh;font-size:1.9vw;font-weight:300;color:var(--soft)}
-.clock{margin-top:5vh;display:flex;gap:2.2vw;align-items:flex-start}
-.unit{min-width:14vw;padding:2.2vh 1.4vw 1.8vh;border-radius:1.2vw;background:rgba(11,26,46,.55);border:.15vw solid rgba(169,195,224,.25)}
-.num{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:10vw;line-height:1;font-variant-numeric:tabular-nums}
-.lab{margin-top:1vh;font-size:1.6vw;font-weight:500;color:var(--soft)}
-.unit.days .num{color:var(--gold)}
-.sep{font-family:Fraunces,Georgia,serif;font-size:8vw;line-height:1.1;color:rgba(169,195,224,.4)}
-#merry{display:none;margin-top:6vh;font-family:Fraunces,Georgia,serif;font-size:9vw;color:var(--gold)}
-#fs{position:fixed;right:2vw;bottom:2vh;z-index:3;font:500 16px Outfit,sans-serif;color:var(--snow);background:rgba(11,26,46,.7);border:1px solid rgba(169,195,224,.4);border-radius:8px;padding:12px 18px;cursor:pointer;transition:opacity .6s}
-#fs:focus{outline:3px solid var(--gold)}
-body.idle #fs{opacity:0}
-</style>
-<main>
-  <h1>Countdown to <span>Christmas</span></h1>
-  <p class="sub" id="sub">Christmas morning</p>
+  <p class="sub" id="sub">until Christmas morning</p>
   <div class="clock" id="clock">
-    <div class="unit days"><div class="num" id="d">0</div><div class="lab">days</div></div>
-    <div class="unit"><div class="num" id="h">00</div><div class="lab">hours</div></div>
+    <div class="unit days" id="ud"><div class="num" id="d">0</div><div class="lab">days</div></div>
+    <div class="unit" id="uh"><div class="num" id="h">00</div><div class="lab">hours</div></div>
     <div class="sep">:</div>
-    <div class="unit"><div class="num" id="m">00</div><div class="lab">minutes</div></div>
+    <div class="unit" id="um"><div class="num" id="m">00</div><div class="lab">minutes</div></div>
     <div class="sep">:</div>
-    <div class="unit"><div class="num" id="s">00</div><div class="lab">seconds</div></div>
+    <div class="unit" id="us"><div class="num" id="s">00</div><div class="lab">seconds</div></div>
   </div>
   <div id="merry">Merry Christmas!</div>
 </main>
+<div id="banner"></div>
 <button id="fs" type="button">Full screen</button>
 
 <script>
-{
-  var $ = function(i){ return document.getElementById(i); };
-  function pad(n){ return (n < 10 ? '0' : '') + n; }
-  function target(){
-    var now = new Date(), y = now.getFullYear();
-    // After Dec 26 starts, count to next year's Christmas
-    if (now.getMonth() === 11 && now.getDate() >= 26) y++;
-    return new Date(y, 11, 25, 0, 0, 0);
+(function(){
+  function $(i){ return document.getElementById(i); }
+  function rnd(a,b){ return a + Math.random()*(b-a); }
+  var seed = 11;
+  function srand(){ seed = (seed*16807) % 2147483647; return (seed-1)/2147483646; }
+  function sr(a,b){ return a + srand()*(b-a); }
+  function f(n){ return Math.round(n*10)/10; }
+  var LIGHTS = ['#ff4d4d','#ffd166','#7bdc65','#5cc8ff','#ff9f43','#ff6fb5'];
+
+  /* ---------- build the scene ---------- */
+  var s = [];
+  s.push('<defs>' +
+    '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050c22"/><stop offset=".38" stop-color="#0f1d46"/><stop offset=".55" stop-color="#22376d"/><stop offset=".66" stop-color="#40578f"/><stop offset="1" stop-color="#5068a6"/></linearGradient>' +
+    '<radialGradient id="moonglow"><stop offset="0" stop-color="#fff6d6" stop-opacity=".45"/><stop offset=".35" stop-color="#fff6d6" stop-opacity=".1"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9db0de" stop-opacity="0"/><stop offset="1" stop-color="#9db0de" stop-opacity=".42"/></linearGradient>' +
+    '<linearGradient id="snowg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6edf8"/><stop offset="1" stop-color="#9aaed2"/></linearGradient>' +
+    '<linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aebee0"/><stop offset="1" stop-color="#d3ddef"/></linearGradient>' +
+    '<linearGradient id="wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d7a9c"/><stop offset="1" stop-color="#9ca8c6"/></linearGradient>' +
+    '<radialGradient id="warm"><stop offset="0" stop-color="#ffcf73" stop-opacity=".4"/><stop offset="1" stop-color="#ffcf73" stop-opacity="0"/></radialGradient>' +
+  '</defs>');
+  s.push('<rect width="1600" height="900" fill="url(#sky)"/>');
+
+  // stars
+  var st = '';
+  for (var i = 0; i < 160; i++) {
+    var sx = sr(0,1600), sy = Math.pow(srand(),1.5)*520, srad = sr(.5,1.7);
+    st += '<circle cx="'+f(sx)+'" cy="'+f(sy)+'" r="'+f(srad)+'" fill="#fff" opacity="'+sr(.35,.95).toFixed(2)+'"' +
+      (i % 4 === 0 ? ' class="tw" style="animation-duration:'+f(sr(2,5))+'s;animation-delay:-'+f(sr(0,5))+'s"' : '') + '/>';
   }
-  function tick(){
-    var t = target(), now = new Date(), diff = t - now;
-    if (diff <= 0) {
-      $('clock').style.display = 'none';
-      $('sub').textContent = 'December 25';
-      $('merry').style.display = 'block';
-    } else {
-      $('clock').style.display = '';
-      $('merry').style.display = 'none';
-      var s = Math.floor(diff / 1000);
-      $('d').textContent = Math.floor(s / 86400);
-      $('h').textContent = pad(Math.floor(s % 86400 / 3600));
-      $('m').textContent = pad(Math.floor(s % 3600 / 60));
-      $('s').textContent = pad(s % 60);
-      $('sub').textContent = 'until Christmas morning, ' + t.getFullYear();
+  s.push('<g>'+st+'</g>');
+  // moon
+  s.push('<circle cx="1330" cy="150" r="210" fill="url(#moonglow)"/>' +
+    '<g id="moon"><circle cx="1330" cy="150" r="58" fill="#fbf3d5"/><circle cx="1311" cy="137" r="9" fill="#e9dfba" opacity=".6"/><circle cx="1350" cy="170" r="13" fill="#e9dfba" opacity=".5"/><circle cx="1346" cy="127" r="5" fill="#e9dfba" opacity=".6"/></g>');
+
+  // Blue Ridge layers: rolling, hazy, lighter in the distance
+  var layers = [[492,58,'#4d649c'],[540,56,'#3f5592'],[588,52,'#324884'],[634,44,'#283c74'],[684,32,'#203265']];
+  for (var L = 0; L < layers.length; L++) {
+    var base = layers[L][0], amp = layers[L][1];
+    var p = [sr(.002,.004),sr(0,6),sr(.006,.011),sr(0,6),sr(.016,.026),sr(0,6)];
+    var d = '';
+    for (var x = -20; x <= 1620; x += 12) {
+      var y = base - amp*(.55*Math.sin(x*p[0]+p[1]) + .3*Math.sin(x*p[2]+p[3]) + .15*Math.sin(x*p[4]+p[5]));
+      d += (x === -20 ? 'M' : 'L') + x + ',' + f(y);
     }
+    s.push('<path d="'+d+'L1620,900L-20,900Z" fill="'+layers[L][2]+'"/>');
+    s.push('<rect x="0" y="'+(base-amp*.4)+'" width="1600" height="'+(amp*1.6+40)+'" fill="url(#haze)"/>');
   }
-  tick();
-  setInterval(tick, 250);
 
-  // Full screen button (works where the browser allows it)
-  $('fs').addEventListener('click', function(){
-    try {
-      var el = document.documentElement;
-      var req = el.requestFullscreen || el.webkitRequestFullscreen;
-      if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
-    } catch (e) {}
-  });
+  // trees
+  function tree(x, base, h, col, lit, tag){
+    var w = h*.58, out = '', snow = '', lights = '';
+    out += '<rect x="'+f(x-h*.03)+'" y="'+f(base-h*.1)+'" width="'+f(h*.06)+'" height="'+f(h*.12)+'" fill="#2a1d16"/>';
+    for (var i = 0; i < 4; i++) {
+      var top = base - h + i*h*.2, bot = (i === 3) ? base - h*.08 : top + h*.34, hw = w/2*(.4 + .6*(i+1)/4);
+      out += '<path d="M'+f(x)+','+f(top)+'L'+f(x+hw)+','+f(bot)+'Q'+f(x)+','+f(bot-h*.06)+' '+f(x-hw)+','+f(bot)+'Z" fill="'+col+'"/>';
+      var sh = hw*.42, sy = top + (bot-top)*.42;
+      snow += '<path d="M'+f(x)+','+f(top)+'L'+f(x+sh)+','+f(sy)+'Q'+f(x)+','+f(sy-h*.03)+' '+f(x-sh)+','+f(sy)+'Z" fill="#dce6f4" opacity=".85"/>';
+      if (lit) {
+        var n = Math.max(3, Math.round(hw/6.5)), cr = Math.max(1.6, h*.011);
+        for (var k = 0; k <= n; k++) {
+          var t = (k + (i%2 ? .5 : 0))/(n + (i%2 ? 1 : 0)), lx = x - hw*.9 + t*hw*1.8, ly = bot - 2*t*(1-t)*.06*h - h*.025;
+          var c = LIGHTS[(k + i) % LIGHTS.length];
+          lights += '<g class="lt" data-x="'+f(lx)+'" style="animation-duration:'+f(sr(1.6,3.4))+'s;animation-delay:-'+f(sr(0,3))+'s"><circle cx="'+f(lx)+'" cy="'+f(ly)+'" r="'+f(cr*2.4)+'" fill="'+c+'" opacity=".28"/><circle cx="'+f(lx)+'" cy="'+f(ly)+'" r="'+f(cr)+'" fill="'+c+'"/></g>';
+        }
+      }
+    }
+    return '<g'+(tag ? ' id="'+tag+'"' : '')+'>'+out+snow+lights+'</g>';
+  }
+  function star(cx, cy, r){
+    var pts = [];
+    for (var i = 0; i < 10; i++) { var a = -Math.PI/2 + i*Math.PI/5, rr = i%2 ? r*.42 : r; pts.push(f(cx+Math.cos(a)*rr)+','+f(cy+Math.sin(a)*rr)); }
+    return pts.join(' ');
+  }
 
-  // Hide the button after a few seconds without input
-  var idleT;
-  function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function(){ document.body.classList.add('idle'); }, 4000); }
-  ['mousemove','keydown','pointerdown'].forEach(function(e){ addEventListener(e, wake); });
-  wake();
+  // hill the Biltmore sits on, with small dark trees on its shoulders
+  s.push('<path d="M-20,752 C180,736 380,770 520,770 L1110,770 C1260,770 1420,738 1620,748 L1620,900 L-20,900Z" fill="#1c2c5a"/>');
+  for (var i = 0; i < 26; i++) {
+    var tx = i < 13 ? sr(0,500) : sr(1120,1600), tb = tx < 800 ? 752 + (tx/520)*16 : 770 - ((tx-1110)/490)*20;
+    s.push(tree(tx, tb+4, sr(26,46), '#142247', false));
+  }
+  s.push('<path d="M498,772 L1112,772 C1140,790 1150,800 1164,834 L452,834 C468,800 480,790 498,772Z" fill="url(#lawn)"/>');
 
-  // Gentle snowfall
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var cv = $('snow'), cx = cv.getContext('2d'), flakes = [], W, H;
+  // Biltmore (stylised): long chateau facade, staircase tower, steep slate roofs
+  function rect(x,y,w,h,extra){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"'+(extra||'')+'/>'; }
+  var b = '<g id="biltmore" transform="translate(558,600)">';
+  b += '<ellipse cx="262" cy="170" rx="340" ry="36" fill="url(#warm)"/>';
+  b += '<g fill="url(#wall)">'+rect(0,105,120,65)+rect(120,70,44,100)+rect(164,92,98,78)+rect(262,100,168,70)+rect(430,88,60,82)+rect(490,122,32,48)+'</g>';
+  b += '<g fill="#323c60" stroke="#dfe7f3" stroke-width="1.6" stroke-linejoin="round">' +
+    '<polygon points="0,105 14,62 106,62 120,105"/><polygon points="116,70 142,2 168,70"/><polygon points="160,92 213,30 266,92"/>' +
+    '<polygon points="258,100 274,58 418,58 434,100"/><polygon points="426,88 460,24 494,88"/><polygon points="488,122 498,104 514,104 524,122"/></g>';
+  b += '<path d="M142,2 L142,-10 M460,24 L460,14" stroke="#e8c26a" stroke-width="1.6"/>';
+  b += '<g fill="#5d6888">'+rect(28,44,8,22)+rect(86,46,8,20)+rect(292,40,8,22)+rect(342,34,9,28)+rect(398,42,8,20)+'</g>';
+  var dormers = [[26,105],[70,105],[282,100],[318,100],[354,100],[390,100]];
+  for (var i = 0; i < dormers.length; i++) {
+    var dx = dormers[i][0], dy = dormers[i][1];
+    b += '<path d="M'+dx+','+dy+' L'+dx+','+(dy-20)+' L'+(dx+8)+','+(dy-32)+' L'+(dx+16)+','+(dy-20)+' L'+(dx+16)+','+dy+'Z" fill="#7f8bab" stroke="#dfe7f3" stroke-width=".8"/>';
+    b += rect(dx+5,dy-18,6,11,' class="win"');
+  }
+  var sections = [[0,120,[114,141]],[164,199,[104,138]],[227,262,[104,138]],[262,430,[112,141]],[430,490,[100,123,146]],[490,522,[132,150]]];
+  for (var i = 0; i < sections.length; i++) {
+    var sc = sections[i];
+    for (var wx = sc[0]+8; wx + 7 <= sc[1]-4; wx += 16)
+      for (var r = 0; r < sc[2].length; r++) b += rect(wx, sc[2][r], 7, r ? 16 : 13, ' class="win"');
+  }
+  b += rect(199,104,28,13,' class="win"');
+  for (var r = 0; r < 4; r++) b += rect(136, 80 + r*21, 10, 14, ' class="win"');
+  b += '<circle cx="213" cy="64" r="8" class="win"/>';
+  b += '<path d="M200,170 L200,148 Q213,130 226,148 L226,170Z" fill="#ffcf73"/>';
+  b += '<circle cx="213" cy="124" r="5.5" fill="none" stroke="#2e7a46" stroke-width="3"/><circle cx="213" cy="129" r="1.8" fill="#c62828"/>';
+  b += '<path d="M264,104 Q285,112 306,104 Q327,112 348,104 Q369,112 390,104 Q411,112 428,104" fill="none" stroke="#1f5a35" stroke-width="2.6"/>';
+  b += '<g fill="#d63a3f"><circle cx="306" cy="104" r="2"/><circle cx="348" cy="104" r="2"/><circle cx="390" cy="104" r="2"/></g>';
+  b += rect(-8,165,540,7,' fill="#8b97b5"');
+  b += '</g>';
+  s.push(b);
+
+  // the big lawn tree
+  s.push(tree(1140, 804, 150, '#173a32', true, 'bigtree'));
+  s.push('<polygon id="topstar" points="'+star(1140, 650, 12)+'" fill="#ffd96b"/>');
+
+  // snowy foreground with evergreens
+  function ground(x){ return 800 + 15*Math.cos((x-800)/800*Math.PI) + 4*Math.sin(x/90); }
+  var gd = '';
+  for (var x = -20; x <= 1620; x += 20) gd += (x === -20 ? 'M' : 'L') + x + ',' + f(ground(x));
+  s.push('<path d="'+gd+'L1620,900L-20,900Z" fill="url(#snowg)"/>');
+  var back = [[60,130],[200,110],[330,90],[1270,95],[1400,115],[1560,140]];
+  for (var i = 0; i < back.length; i++) s.push(tree(back[i][0]+sr(-10,10), ground(back[i][0])+2, back[i][1], '#11263a', false));
+  var front = [[420,72,0],[370,96,0],[300,122,1],[230,142,0],[160,190,1],[95,170,0],[30,212,0],
+               [1185,70,0],[1240,92,0],[1310,112,1],[1380,150,0],[1450,162,1],[1520,182,0],[1590,222,0]];
+  var perch = null;
+  for (var i = 0; i < front.length; i++) {
+    var tx = front[i][0] + sr(-8,8), th = front[i][1], tb = ground(tx) + 8;
+    s.push(tree(tx, tb, th, '#163036', !!front[i][2]));
+    if (front[i][0] === 300) perch = {x: tx, y: tb - th + 3};
+  }
+
+  // easter-egg critters (hidden until called)
+  s.push('<g id="fox" display="none"><path d="M-18,-14 C-32,-16 -40,-8 -44,-2 C-36,-6 -28,-6 -18,-9Z" fill="#c8642a"/>' +
+    '<path d="M-44,-2 C-41,-6 -38,-7 -36,-6 C-39,-4 -41,-3 -44,-2Z" fill="#f4efe6"/>' +
+    '<g id="foxlb"><path d="M-12,-8 L-15,0 M-9,-8 L-7,0" stroke="#3a2418" stroke-width="2.6" stroke-linecap="round"/></g>' +
+    '<g id="foxlf"><path d="M10,-8 L8,0 M13,-8 L15,0" stroke="#3a2418" stroke-width="2.6" stroke-linecap="round"/></g>' +
+    '<ellipse cx="-2" cy="-13" rx="17" ry="6.5" fill="#d2702f"/><path d="M10,-16 C16,-14 16,-9 11,-8Z" fill="#f4efe6"/>' +
+    '<path d="M12,-17 L20,-22 L28,-17 L22,-14 L14,-13Z" fill="#d2702f"/><path d="M17,-21 L18,-28 L21,-22Z M20,-22 L23,-28 L24,-21Z" fill="#b35624"/>' +
+    '<circle cx="28" cy="-17" r="1.3" fill="#111"/></g>');
+  s.push('<g id="cardinal" display="none"><path d="M-6,-6 L-17,-1 L-16,-6Z" fill="#8e1b1b"/><ellipse cx="0" cy="-8" rx="7" ry="5.5" fill="#c62828"/>' +
+    '<circle cx="5" cy="-14" r="4" fill="#d32f2f"/><path d="M3,-17 L2,-23 L7,-17Z" fill="#d32f2f"/><path d="M6,-15.5 L9.5,-13.5 L6,-11.5Z" fill="#111"/>' +
+    '<path d="M8.5,-15 L12.5,-13.5 L8.5,-12Z" fill="#f39c3d"/><path id="cwing" d="M-4,-10 Q2,-12 4,-7 Q-2,-5 -6,-6Z" fill="#9e1f1f"/>' +
+    '<path d="M0,-3 L0,0 M2,-3 L2,0" stroke="#5a3a2a" stroke-width=".8"/></g>');
+  $('scene').innerHTML = s.join('');
+
+  // garland across the top
+  var g = '<path id="gpath" d="M0,6 Q200,86 400,6 Q600,86 800,6 Q1000,86 1200,6 Q1400,86 1600,6" fill="none" stroke="#143a25" stroke-width="18" stroke-linecap="round"/>' +
+    '<path d="M0,6 Q200,86 400,6 Q600,86 800,6 Q1000,86 1200,6 Q1400,86 1600,6" fill="none" stroke="#2c6a40" stroke-width="11" stroke-dasharray="3 5"/>' +
+    '<path d="M0,6 Q200,86 400,6 Q600,86 800,6 Q1000,86 1200,6 Q1400,86 1600,6" fill="none" stroke="#0d2a19" stroke-width="7" stroke-dasharray="2 7" stroke-dashoffset="3"/>';
+  for (var sw = 0; sw < 4; sw++) for (var k = 1; k < 10; k++) {
+    var t = k/10, x0 = sw*400, gx = x0 + 400*t, gy = (1-t)*(1-t)*6 + 2*t*(1-t)*86 + t*t*6 + 5, c = LIGHTS[(sw*9+k) % LIGHTS.length];
+    g += '<g class="lt" data-x="'+f(gx)+'" style="animation-duration:'+f(rnd(1.6,3.2))+'s;animation-delay:-'+f(rnd(0,3))+'s"><circle cx="'+f(gx)+'" cy="'+f(gy)+'" r="8" fill="'+c+'" opacity=".28"/><circle cx="'+f(gx)+'" cy="'+f(gy)+'" r="3.4" fill="'+c+'"/></g>';
+  }
+  for (var k = 0; k <= 4; k++)
+    g += '<g transform="translate('+(k*400)+',10) scale(1.5)"><path d="M0,0 C-14,-10 -18,7 0,0 C14,-10 18,7 0,0Z" fill="#b3262b"/><path d="M-1,1 L-8,18 L-3,16Z M1,1 L8,18 L3,16Z" fill="#9c1f24"/><circle r="3" fill="#d63a3f"/></g>';
+  $('garland').innerHTML = g;
+
+  // reindeer team
+  var deerHtml = '';
+  var dpos = [120,152,184,216];
+  for (var i = 0; i < dpos.length; i++)
+    deerHtml += '<g class="dr"><use href="#rd" x="'+(dpos[i]+5)+'" y="-10" opacity=".75"/><use href="#rd" x="'+dpos[i]+'" y="-6"/></g>';
+  deerHtml += '<g class="dr"><use href="#rd" x="252" y="-8"/><circle class="nose" cx="277.5" cy="-17" r="5" fill="#ff3b30" opacity=".35"/><circle cx="277.5" cy="-17" r="2.2" fill="#ff3b30"/></g>';
+  $('deer').innerHTML = deerHtml;
+  var deer = document.querySelectorAll('#deer .dr');
+
+  /* ---------- canvas: snow and sparkles ---------- */
+  var cv = $('fx'), cx = cv.getContext('2d'), W, H, flakes = [], parts = [], actors = [], snowBoost = 1;
   function size(){
     W = cv.width = innerWidth; H = cv.height = innerHeight;
     flakes = [];
-    var n = Math.round(W * H / 14000);
-    for (var i = 0; i < n; i++) flakes.push({x: Math.random()*W, y: Math.random()*H, r: Math.random()*2.2 + .6, v: Math.random()*.6 + .25, w: Math.random()*6.28});
+    var n = Math.min(260, Math.round(W*H/13000*snowBoost));
+    for (var i = 0; i < n; i++) flakes.push({x: Math.random()*W, y: Math.random()*H, r: Math.random()*2.2+.6, v: Math.random()*.6+.25, w: Math.random()*6.28});
   }
-  function snow(){
+  size();
+  addEventListener('resize', size);
+
+  function sparkle(x, y, o){
+    o = o || {};
+    parts.push({x: x, y: y, vx: o.vx != null ? o.vx : rnd(-.4,.4), vy: o.vy != null ? o.vy : rnd(-.2,.6), life: 0, max: o.max || rnd(40,80), r: o.r || rnd(1,2.6), c: o.c || (Math.random() < .7 ? '255,224,140' : '255,255,255'), g: o.g || .004});
+  }
+
+  var last = performance.now();
+  function frame(t){
+    var dt = Math.min(50, t - last); last = t;
     cx.clearRect(0, 0, W, H);
     cx.fillStyle = 'rgba(244,248,255,.85)';
     cx.beginPath();
     for (var i = 0; i < flakes.length; i++) {
-      var f = flakes[i];
-      f.y += f.v; f.w += .01; f.x += Math.sin(f.w) * .3;
-      if (f.y > H) { f.y = -4; f.x = Math.random()*W; }
-      cx.moveTo(f.x, f.y); cx.arc(f.x, f.y, f.r, 0, 6.283);
+      var fl = flakes[i];
+      fl.y += fl.v; fl.w += .01; fl.x += Math.sin(fl.w)*.3;
+      if (fl.y > H) { fl.y = -4; fl.x = Math.random()*W; }
+      cx.moveTo(fl.x, fl.y); cx.arc(fl.x, fl.y, fl.r, 0, 6.283);
     }
     cx.fill();
-    requestAnimationFrame(snow);
+    actors = actors.filter(function(a){ return a.update(t) !== false; });
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.life++; p.x += p.vx; p.y += p.vy; p.vy += p.g;
+      var a = 1 - p.life/p.max;
+      if (a <= 0) { parts.splice(i,1); continue; }
+      if (p.shoot) {
+        var grd = cx.createLinearGradient(p.x, p.y, p.x - p.vx*14, p.y - p.vy*14);
+        grd.addColorStop(0, 'rgba(255,255,255,'+a+')'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+        cx.strokeStyle = grd; cx.lineWidth = 2.4; cx.lineCap = 'round';
+        cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - p.vx*14, p.y - p.vy*14); cx.stroke();
+        if (p.life % 2 === 0) sparkle(p.x, p.y, {vx: 0, vy: .3, max: 30, r: 1.3, c: '255,255,255', g: 0});
+        continue;
+      }
+      var tw = .6 + .4*Math.sin(p.life*.5);
+      cx.fillStyle = 'rgba('+p.c+','+(a*tw).toFixed(3)+')';
+      cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
+    }
+    requestAnimationFrame(frame);
   }
-  size();
-  addEventListener('resize', size);
-  if (!reduce) snow();
-}
+  requestAnimationFrame(frame);
+
+  /* ---------- Santa's sleigh ---------- */
+  var sl = $('sleigh'), sleighBusy = false;
+  function flySleigh(o){
+    o = o || {};
+    if (sleighBusy) return false;
+    sleighBusy = true;
+    var dir = o.dir || (Math.random() < .5 ? 1 : -1);
+    var high = o.high != null ? o.high : Math.random() < .55;
+    var k = (W/1920)*(o.scale || (high ? 1.3 : .7));
+    var w = 300*k, h = 72*k;
+    var y0 = o.y != null ? o.y : (high ? rnd(.02,.13)*H : rnd(.53,.57)*H);
+    var amp = o.amp != null ? o.amp : rnd(.02,.06)*H;
+    var dur = o.dur || rnd(9000,12500), t0 = performance.now();
+    sl.style.width = w + 'px'; sl.style.height = h + 'px';
+    sl.className = (dir < 0 ? 'flip' : '') + (o.gold ? ' gold' : '');
+    sl.style.display = 'block';
+    actors.push({update: function(t){
+      var p = (t - t0)/dur;
+      if (p >= 1) { sl.style.display = 'none'; sleighBusy = false; return false; }
+      var x = dir > 0 ? -w + p*(W + w) : W - p*(W + w);
+      var y = y0 - amp*Math.sin(p*Math.PI) + Math.sin(t/220)*2*k;
+      var rot = -dir*Math.cos(p*Math.PI)*4;
+      sl.style.transform = 'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg)';
+      for (var i = 0; i < deer.length; i++) deer[i].setAttribute('transform', 'translate(0,'+(Math.sin(t/130 + i*.9)*1.8).toFixed(2)+')');
+      var rx = dir > 0 ? x + 8*k : x + w - 8*k, ry = y + 60*k;
+      var n = o.gold || o.big ? 3 : 1;
+      for (var j = 0; j < n; j++) sparkle(rx + rnd(-4,4)*k, ry + rnd(-4,4)*k, {vx: -dir*rnd(.1,.6), vy: rnd(0,.7), max: rnd(50,90)});
+    }});
+    return true;
+  }
+  function sleighSoon(o){ if (!flySleigh(o)) setTimeout(function(){ sleighSoon(o); }, 2500); }
+
+  function isEve(){ var n = new Date(); return n.getMonth() === 11 && n.getDate() === 24 && n.getHours() >= 18; }
+  function isXmas(){ var n = new Date(); return n.getMonth() === 11 && n.getDate() === 25; }
+  (function schedule(){
+    var wait = isXmas() ? rnd(15,25) : isEve() ? rnd(12,20) : rnd(30,45);
+    setTimeout(function(){ flySleigh(); schedule(); }, wait*1000);
+  })();
+
+  /* ---------- the moments ---------- */
+  function retrigger(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  var bannerT;
+  function banner(text, ms){
+    var b = $('banner'); b.textContent = text; b.classList.add('show');
+    clearTimeout(bannerT); bannerT = setTimeout(function(){ b.classList.remove('show'); }, ms || 9000);
+  }
+  function shootingStar(){
+    var dir = Math.random() < .5 ? 1 : -1;
+    parts.push({shoot: true, x: dir > 0 ? rnd(.05,.4)*W : rnd(.6,.95)*W, y: rnd(.02,.2)*H, vx: dir*W*.011, vy: H*.006, life: 0, max: 70, g: 0});
+  }
+  function ringBells(){ retrigger($('bellL'),'ring'); setTimeout(function(){ retrigger($('bellR'),'ring'); }, 180); }
+  var lights = [].slice.call(document.querySelectorAll('.lt'));
+  lights.forEach(function(l){ l._anim = l.style.animation; l._x = +l.getAttribute('data-x'); });
+  function chaseLights(){
+    var sorted = lights.slice().sort(function(a,b){ return a._x - b._x; });
+    sorted.forEach(function(l, i){ l.style.animation = 'chase 1s ease-in-out ' + (i/sorted.length*1.6).toFixed(2) + 's 3 both'; });
+    setTimeout(function(){ lights.forEach(function(l){ l.style.animation = l._anim; }); }, 5600);
+  }
+  var wins = [].slice.call(document.querySelectorAll('.win'));
+  function windowWave(){
+    wins.forEach(function(w){ var bx = w.getBBox ? w.getBBox().x : 0; w.style.animation = 'wave 1.8s ease ' + (bx/520*1.4).toFixed(2) + 's 2'; });
+    setTimeout(function(){ wins.forEach(function(w){ w.style.animation = ''; }); }, 6000);
+  }
+  setInterval(function(){ var w = wins[Math.floor(Math.random()*wins.length)]; w.classList.toggle('dim'); }, 4000);
+
+  function onMinute(){ shootingStar(); retrigger($('us'),'glint'); }
+  function onHour(d, h){
+    ringBells(); chaseLights(); windowWave(); retrigger($('topstar'),'pulse'); retrigger($('uh'),'glint');
+    var hrs = d*24 + h, now = new Date(), hr = now.getHours() % 12 || 12;
+    banner('Hark! ' + hr + " o\u2019clock \u2014 only " + hrs + ' hours to go');
+  }
+  function onDay(d){
+    ringBells(); chaseLights(); retrigger($('ud'),'swell');
+    var m = $('moon').getBoundingClientRect(), k = (W/1920)*1.6;
+    sleighSoon({dir: 1, scale: 1.6, y: m.top + m.height/2 - 40*k, amp: 0, dur: 15000, big: true});
+    for (var i = 0; i < 180; i++) sparkle(rnd(0,W), rnd(-.1,.25)*H, {vx: rnd(-.3,.3), vy: rnd(.3,1.4), max: rnd(140,260), r: rnd(1.2,3.2), g: 0});
+    banner(d === 0 ? 'It\u2019s Christmas Eve! Santa is getting ready' : d === 1 ? 'Only one more sleep till Christmas!' : 'Only ' + d + ' sleeps till Christmas!', 12000);
+  }
+  function christmasOClock(){
+    sleighSoon({gold: true, high: true, scale: 1.4, dur: 11000});
+    banner("12:25 \u2014 it\u2019s Christmas o\u2019clock!", 10000);
+  }
+
+  // cardinal: flies in, perches on a treetop, flies off
+  var card = $('cardinal'), cwing = $('cwing');
+  function cardinal(){
+    if (card._busy) return; card._busy = true;
+    var t0 = performance.now(), P = perch, A = {x: P.x - 320, y: P.y - 260}, B = {x: P.x + 420, y: P.y - 320};
+    card.setAttribute('display', 'inline');
+    actors.push({update: function(t){
+      var e = (t - t0)/1000, x, y, flap = false, bob = 0;
+      if (e < 2.6) { var p = e/2.6, q = 1 - Math.pow(1-p, 2); x = A.x + (P.x-A.x)*q; y = A.y + (P.y-A.y)*q - Math.sin(p*Math.PI)*40; flap = true; }
+      else if (e < 16) { x = P.x; y = P.y; bob = (Math.floor(e*1.3) % 5 === 0) ? -2 : 0; }
+      else if (e < 19) { var p = (e-16)/3; x = P.x + (B.x-P.x)*p*p; y = P.y + (B.y-P.y)*p; flap = true; }
+      else { card.setAttribute('display','none'); card._busy = false; return false; }
+      card.setAttribute('transform', 'translate('+f(x)+','+f(y+bob)+') scale(1.6)');
+      cwing.setAttribute('transform', flap ? 'rotate(' + (Math.sin(t/45)*35).toFixed(1) + ',-4,-9)' : '');
+    }});
+  }
+  // fox: trots across the snow
+  var fox = $('fox'), flb = $('foxlb'), flf = $('foxlf');
+  function trotFox(){
+    if (fox._busy) return; fox._busy = true;
+    var dir = Math.random() < .5 ? 1 : -1, t0 = performance.now(), dur = 17000;
+    fox.setAttribute('display', 'inline');
+    actors.push({update: function(t){
+      var p = (t - t0)/dur;
+      if (p >= 1) { fox.setAttribute('display','none'); fox._busy = false; return false; }
+      var x = dir > 0 ? -80 + p*1760 : 1680 - p*1760, y = ground(x) + 52 + Math.abs(Math.sin(t/120))*-2.5, sw = Math.sin(t/120)*22;
+      fox.setAttribute('transform', 'translate('+f(x)+','+f(y)+') scale('+(1.7*dir)+',1.7)');
+      flb.setAttribute('transform', 'rotate('+f(sw)+',-10,-8)'); flf.setAttribute('transform', 'rotate('+f(-sw)+',11,-8)');
+    }});
+  }
+  (function critters(){
+    setTimeout(function(){ (Math.random() < .5 ? cardinal : trotFox)(); critters(); }, rnd(150,300)*1000);
+  })();
+
+  /* ---------- countdown ---------- */
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function target(){
+    var now = new Date(), y = now.getFullYear();
+    if (now.getMonth() === 11 && now.getDate() >= 26) y++;
+    return new Date(y, 11, 25, 0, 0, 0);
+  }
+  var prev = null, lastKey = '';
+  function tick(){
+    var t = target(), now = new Date(), diff = t - now;
+    if (diff <= 0) {
+      $('clock').style.display = 'none'; $('merry').style.display = 'block'; $('sub').textContent = 'December 25';
+      if (snowBoost === 1) { snowBoost = 1.7; size(); }
+      return;
+    }
+    $('clock').style.display = ''; $('merry').style.display = 'none';
+    if (snowBoost !== 1) { snowBoost = 1; size(); }
+    var sec = Math.floor(diff/1000), d = Math.floor(sec/86400), h = Math.floor(sec%86400/3600), m = Math.floor(sec%3600/60);
+    $('d').textContent = d; $('h').textContent = pad(h); $('m').textContent = pad(m); $('s').textContent = pad(sec%60);
+    $('sub').textContent = isEve() ? 'Christmas Eve \u00b7 Santa is on his way!' : 'until Christmas morning, ' + t.getFullYear();
+    if (prev) {
+      if (d !== prev.d) onDay(d);
+      else if (h !== prev.h) onHour(d, h);
+      else if (m !== prev.m) onMinute();
+    }
+    prev = {d: d, h: h, m: m};
+    var key = now.getHours() + ':' + now.getMinutes();
+    if (now.getHours() % 12 === 0 && now.getMinutes() === 25 && key !== lastKey) { lastKey = key; christmasOClock(); }
+  }
+  tick();
+  setInterval(tick, 250);
+
+  /* ---------- try-it controls: number keys on the remote, or ?demo ---------- */
+  function cur(){ return prev || {d: 3, h: 5}; }
+  var acts = {
+    '1': function(){ flySleigh(); },
+    '2': onMinute,
+    '3': function(){ onHour(cur().d, cur().h); },
+    '4': function(){ onDay(cur().d); },
+    '5': cardinal,
+    '6': trotFox,
+    '7': christmasOClock
+  };
+  window.frameFX = acts;
+  addEventListener('keydown', function(e){
+    var k = e.key || String.fromCharCode(e.keyCode);
+    if (acts[k]) acts[k]();
+  });
+  if (/[?&]demo/.test(location.search)) {
+    var order = ['1','2','3','5','4','6','7'], di = 0;
+    setTimeout(function step(){ acts[order[di++ % order.length]](); setTimeout(step, 14000); }, 1500);
+  }
+
+  /* ---------- full screen button ---------- */
+  $('fs').addEventListener('click', function(){
+    try {
+      var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+    } catch (e) {}
+  });
+  var idleT;
+  function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function(){ document.body.classList.add('idle'); }, 4000); }
+  ['mousemove','keydown','pointerdown'].forEach(function(e){ addEventListener(e, wake); });
+  wake();
+})();
 </script>
 </body>
 </html>
